@@ -144,7 +144,7 @@
     .code .copy { position: absolute; top: 8px; inset-inline-start: 8px; background: rgb(255 255 255 / .12); color: #fff; border: 0; border-radius: 8px; padding: 3px 10px; font-size: .75rem; cursor: pointer; z-index: 1; }
     .cmd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px; margin: 12px 0; }
     .cmd-grid > div { background: var(--surface); border-radius: var(--r-sm); padding: 10px 12px; box-shadow: var(--shadow); display: grid; gap: 2px; }
-    .cmd-grid code { direction: ltr; text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--peax-3); }
+    .cmd-grid code { direction: ltr; text-align: start; font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--peax-3); }
     .cmd-grid span { font-size: .88rem; color: var(--ink-2); }
     .visual { margin: 14px 0; background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px; overflow: hidden; }
     .visual svg { width: 100%; height: auto; display: block; }
@@ -294,19 +294,73 @@
     }
     @media (hover: none) { a.mod:hover { transform: none; } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+    /* ---------- Peax icons ---------- */
+    .pi { width: 1.25em; height: 1.25em; vertical-align: -0.25em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+    .pi .a { fill: var(--pi-accent, var(--lime)); stroke: none; opacity: .55; }
+    .pi .f { fill: currentColor; stroke: none; }
+    .pi.ok { color: var(--leaf); } .pi.warn { color: #E08A00; } .pi.bad { color: var(--bad); }
+    .mini b .pi { color: var(--peax-3); margin-inline-end: 4px; }
+    a.mod .ic .pi { width: 28px; height: 28px; color: var(--peax); }
+    a.mod.done .ic .pi { color: #fff; --pi-accent: var(--leaf); }
+    .mod-head .ic .pi { width: 32px; height: 32px; color: #fff; --pi-accent: var(--leaf); }
+    nav.drawer a .pi { width: 20px; height: 20px; color: var(--peax-3); margin-inline-end: 6px; }
+    .menu-btn .pi { width: 22px; height: 22px; vertical-align: middle; --pi-accent: transparent; }
+    .lang-btn { background: rgb(255 255 255 / .12); border: 0; color: #fff; border-radius: 10px; height: 40px; padding: 0 10px; display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: .85rem; cursor: pointer; margin-inline-start: auto; --pi-accent: transparent; }
+    .lang-btn .pi { width: 18px; height: 18px; }
+    .top-progress { margin-inline-start: 4px !important; }
+    .btn .pi { width: 1.15em; height: 1.15em; }
+    .section-label .pi, h3 .pi { color: var(--peax-3); }
+    .dest .dh .pi { color: var(--peax-3); width: 20px; height: 20px; }
+    .callout .pi { color: inherit; }
+    .sec-ic { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--mint); color: var(--peax); margin-inline-end: 8px; vertical-align: middle; }
+    .sec-ic .pi { width: 19px; height: 19px; vertical-align: 0; }
+    .visual svg.pi, .calc svg.pi, .callout svg.pi, .goal svg.pi { width: 1.25em; height: 1.25em; min-width: 0; }
+    /* ---------- read aloud ---------- */
+    .listen { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; margin: 14px 0 6px; box-shadow: var(--shadow); position: sticky; top: calc(62px + env(safe-area-inset-top)); z-index: 20; }
+    .listen .lb { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--peax); }
+    .listen .lb .pi { width: 22px; height: 22px; }
+    .listen .st { font-size: .82rem; color: var(--ink-3); flex: 1 1 140px; }
+    .listen .ctl { display: flex; gap: 6px; }
+    .ibtn { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--mint); color: var(--peax); display: grid; place-items: center; cursor: pointer; }
+    .ibtn.primary { background: var(--peax); color: #fff; --pi-accent: var(--leaf); }
+    .ibtn .pi { width: 20px; height: 20px; vertical-align: 0; }
+    .ibtn:disabled { opacity: .45; cursor: default; }
+    .spd { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; height: 40px; padding: 0 10px; font-weight: 800; font-size: .82rem; cursor: pointer; color: var(--peax); }
+    .say-btn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--mint-2); background: var(--mint); color: var(--peax); border-radius: 99px; font-size: .74rem; font-weight: 800; padding: 3px 10px 3px 8px; margin-inline-start: 8px; vertical-align: middle; cursor: pointer; }
+    .say-btn .pi { width: 14px; height: 14px; vertical-align: 0; }
+    section.rd { scroll-margin-top: 170px; border-radius: 14px; transition: background .3s, box-shadow .3s; padding: 0 2px; }
+    section.rd.reading { background: rgb(126 226 168 / .14); box-shadow: 0 0 0 2px rgb(31 164 99 / .35); padding: 2px 10px 8px; }
+    .voice-note { font-size: .8rem; color: var(--warn); background: var(--warn-bg); border-radius: 10px; padding: 6px 10px; width: 100%; }
+    /* ---------- video ---------- */
+    .yt { position: relative; margin: 14px 0; border-radius: var(--r); overflow: hidden; background: #000; aspect-ratio: 16 / 9; box-shadow: var(--shadow); }
+    .yt button.poster { all: unset; cursor: pointer; position: absolute; inset: 0; display: block; }
+    .yt img { width: 100%; height: 100%; object-fit: cover; opacity: .82; display: block; }
+    .yt .play { position: absolute; inset: 0; margin: auto; width: 68px; height: 68px; border-radius: 50%; background: var(--peax); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 26px rgb(0 0 0 / .4); --pi-accent: var(--leaf); }
+    .yt .play .pi { width: 30px; height: 30px; margin-inline-start: 3px; }
+    .yt .cap { position: absolute; inset-inline: 0; bottom: 0; padding: 22px 12px 10px; background: linear-gradient(transparent, rgb(0 0 0 / .78)); color: #fff; font-size: .82rem; line-height: 1.35; }
+    .yt .cap b { display: block; font-size: .92rem; direction: ltr; text-align: start; unicode-bidi: plaintext; }
+    .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .vid-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+    .vid-list .yt { margin: 0; }
+    .vid-list p { margin: 6px 2px 0; font-size: .88rem; color: var(--ink-2); }
   </style>
 </head>
 <body>
   <header class="top">
-    <button class="menu-btn" id="menu-btn" aria-label="תפריט" type="button">☰</button>
+    <button class="menu-btn" id="menu-btn" aria-label="Menu" type="button"><svg class="pi" aria-hidden="true"><use href="#pi-menu"/></svg></button>
     <a class="logo" href="#home"><b>peax<i>.</i></b><span>Academy</span></a>
-    <div class="top-progress" title="ההתקדמות שלך"><span id="top-pct">0%</span><span class="bar"><i id="top-bar"></i></span></div>
+    <button class="lang-btn" id="lang-btn" type="button" aria-label="Language"><svg class="pi" aria-hidden="true"><use href="#pi-globe"/></svg><span id="lang-lbl">EN</span></button>
+    <div class="top-progress" id="top-progress"><span id="top-pct">0%</span><span class="bar"><i id="top-bar"></i></span></div>
   </header>
   <nav class="drawer" id="drawer" aria-label="ניווט"><div class="panel" id="drawer-panel"></div></nav>
   <main id="app"></main>
 
+  <script src="icons.js"></script>
   <script src="spl2-sim.js"></script>
   <script src="content.js"></script>
+  <script src="content-en.js"></script>
+  <script src="audio/en/manifest.js"></script>
   <!-- Anonymous visit analytics (no personal data) -->
   <script src="bp-config.js"></script>
   <script src="bp-track.js" data-course="peax-edge-processor"></script>

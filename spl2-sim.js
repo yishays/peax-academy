@@ -44,6 +44,8 @@
   }
 
   // ---------------------------------------------------------------- errors
+  let LANG = 'he';
+  const L = (he, en) => (LANG === 'en' ? en : he);
   class SplError extends Error { constructor(msg, hint) { super(msg); this.hint = hint || ''; } }
 
   // ---------------------------------------------------------------- tokenizer
@@ -58,12 +60,12 @@
       if (c === '"' ) {
         let j = i + 1, s = '';
         while (j < src.length && src[j] !== '"') { if (src[j] === '\\' && j + 1 < src.length) { s += src[j] + src[j + 1]; j += 2; continue; } s += src[j++]; }
-        if (j >= src.length) throw new SplError('מחרוזת לא נסגרה: חסר " בסוף', 'כל מחרוזת צריכה להיפתח ולהיסגר במירכאות כפולות.');
+        if (j >= src.length) throw new SplError(L('מחרוזת לא נסגרה: חסר " בסוף', 'Unclosed string: missing " at the end'), L('כל מחרוזת צריכה להיפתח ולהיסגר במירכאות כפולות.', 'Every string must open and close with double quotes.'));
         t.push({ type: 'str', value: s.replace(/\\"/g, '"') }); i = j + 1; continue;
       }
       if (c === "'") {
         let j = i + 1; while (j < src.length && src[j] !== "'") j++;
-        if (j >= src.length) throw new SplError("שם בגרש בודד לא נסגר", "שם שדה בגרשיים נכתב כך: 'my-field'");
+        if (j >= src.length) throw new SplError(L("שם בגרש בודד לא נסגר", "Unclosed single-quoted name"), L("שם שדה בגרשיים נכתב כך: 'my-field'", "A quoted field name looks like this: 'my-field'"));
         t.push({ type: 'id', value: src.slice(i + 1, j) }); i = j + 1; continue;
       }
       // regex literal: /.../flags  (only where an expression is expected)
@@ -75,7 +77,7 @@
       if (c === '/' && regexCtx && src.indexOf('/', i + 1) > i) {
         let j = i + 1, s = '';
         while (j < src.length && src[j] !== '/') { if (src[j] === '\\') { s += src[j] + src[j + 1]; j += 2; continue; } s += src[j++]; }
-        if (j >= src.length) throw new SplError('ביטוי רגולרי לא נסגר: חסר / בסוף');
+        if (j >= src.length) throw new SplError(L('ביטוי רגולרי לא נסגר: חסר / בסוף', 'Unclosed regular expression: missing / at the end'));
         j++; let flags = ''; while (j < src.length && /[a-z]/.test(src[j])) flags += src[j++];
         t.push({ type: 're', value: s, flags }); i = j; continue;
       }
@@ -92,7 +94,7 @@
       if ('<>=+-*%'.includes(c)) { t.push({ type: 'op', value: c }); i++; continue; }
       if (c === '/') { t.push({ type: 'op', value: '/' }); i++; continue; }
       if ('|,;()[]'.includes(c)) { t.push({ type: 'sym', value: c }); i++; continue; }
-      throw new SplError(`תו לא מוכר: "${c}"`);
+      throw new SplError(L(`תו לא מוכר: "${c}"`, `Unknown character: "${c}"`));
     }
     t.push({ type: 'eof' });
     return t;
@@ -106,7 +108,7 @@
     isSym(v) { const k = this.peek(); return k.type === 'sym' && k.value === v; },
     isOp(v) { const k = this.peek(); return k.type === 'op' && k.value === v; },
     isKw(v) { const k = this.peek(); return k.type === 'kw' && k.value === v; },
-    expectSym(v, msg) { if (!this.isSym(v)) throw new SplError(msg || `חסר "${v}"`); return this.next(); },
+    expectSym(v, msg) { if (!this.isSym(v)) throw new SplError(msg || L(`חסר "${v}"`, `Missing "${v}"`)); return this.next(); },
 
     // ---- expressions (precedence: OR < AND < NOT < comparison < + - < * / %)
     expr() { return this.or(); },
@@ -148,7 +150,7 @@
         }
         return { k: 'field', name: k.value };
       }
-      throw new SplError(`ציפיתי לערך או לשם שדה, אבל קיבלתי "${k.value ?? 'סוף השורה'}"`);
+      throw new SplError(L(`ציפיתי לערך או לשם שדה, אבל קיבלתי "${k.value ?? 'סוף השורה'}"`, `Expected a value or field name, but got "${k.value ?? 'end of line'}"`));
     },
 
     // ---- commands
@@ -163,17 +165,17 @@
     },
     command() {
       const k = this.next();
-      if (k.type !== 'id' && k.type !== 'kw') throw new SplError(`אחרי "|" צריך לבוא שם של פקודה`);
+      if (k.type !== 'id' && k.type !== 'kw') throw new SplError(L(`אחרי "|" צריך לבוא שם של פקודה`, `A command name must follow "|"`));
       const name = String(k.value).toLowerCase();
       switch (name) {
         case 'from': {
           const v = this.next();
-          if (v.type !== 'var') throw new SplError('from צריך לקבל משתנה מקור, למשל: from $source');
+          if (v.type !== 'var') throw new SplError(L('from צריך לקבל משתנה מקור, למשל: from $source', 'from needs a source variable, for example: from $source'));
           return { c: 'from', src: v.value };
         }
         case 'into': {
           const v = this.next();
-          if (v.type !== 'var') throw new SplError('into צריך לקבל משתנה יעד, למשל: into $destination');
+          if (v.type !== 'var') throw new SplError(L('into צריך לקבל משתנה יעד, למשל: into $destination', 'into needs a destination variable, for example: into $destination'));
           return { c: 'into', dest: v.value };
         }
         case 'where': return { c: 'where', e: this.expr() };
@@ -181,8 +183,8 @@
           const list = [];
           do {
             if (list.length) this.next();
-            const f = this.next(); if (f.type !== 'id') throw new SplError('אחרי eval צריך שם שדה, למשל: eval index="security"');
-            if (!this.isOp('=')) throw new SplError(`חסר "=" אחרי ${f.value} ב־eval`);
+            const f = this.next(); if (f.type !== 'id') throw new SplError(L('אחרי eval צריך שם שדה, למשל: eval index="security"', 'eval needs a field name, for example: eval index="security"'));
+            if (!this.isOp('=')) throw new SplError(L(`חסר "=" אחרי ${f.value} ב־eval`, `Missing "=" after ${f.value} in eval`));
             this.next(); list.push({ f: f.value, e: this.expr() });
           } while (this.isSym(','));
           return { c: 'eval', list };
@@ -195,23 +197,23 @@
               this.next(); const v = this.next();
               if (a.value === 'field') field = v.value; else if (a.value === 'max_match') maxMatch = v.value; else mode = v.value;
             } else if (a.type === 'str' || a.type === 're') { re = a.value; }
-            else throw new SplError('rex נכתב כך: rex field=_raw /(?<status>\\d{3})/');
+            else throw new SplError(L('rex נכתב כך: rex field=_raw /(?<status>\\d{3})/', 'rex is written like this: rex field=_raw /(?<status>\\d{3})/'));
           }
-          if (re == null) throw new SplError('ל־rex חסר ביטוי רגולרי עם קבוצה בשם, למשל /(?<status>\\d{3})/');
-          if (!/\(\?P?<[A-Za-z_][A-Za-z0-9_]*>/.test(re)) throw new SplError('ב־rex צריך קבוצה בשם: (?<name>...)', 'השם בתוך <> הוא שם השדה החדש שייווצר.');
+          if (re == null) throw new SplError(L('ל־rex חסר ביטוי רגולרי עם קבוצה בשם, למשל /(?<status>\\d{3})/', 'rex is missing a regular expression with a named group, for example /(?<status>\\d{3})/'));
+          if (!/\(\?P?<[A-Za-z_][A-Za-z0-9_]*>/.test(re)) throw new SplError(L('ב־rex צריך קבוצה בשם: (?<name>...)', 'rex needs a named group: (?<name>...)'), L('השם בתוך <> הוא שם השדה החדש שייווצר.', 'The name inside <> is the new field that will be created.'));
           return { c: 'rex', field, re, maxMatch, mode };
         }
         case 'fields': {
           let mode = '+'; if (this.isOp('-') || this.isOp('+')) mode = this.next().value;
           const list = [];
-          do { if (list.length) this.next(); const f = this.next(); if (f.type !== 'id') throw new SplError('fields מקבל רשימת שמות שדות'); list.push(f.value); } while (this.isSym(','));
+          do { if (list.length) this.next(); const f = this.next(); if (f.type !== 'id') throw new SplError(L('fields מקבל רשימת שמות שדות', 'fields takes a list of field names')); list.push(f.value); } while (this.isSym(','));
           return { c: 'fields', mode, list };
         }
         case 'rename': {
           const list = [];
           do {
             if (list.length) this.next();
-            const a = this.next(); if (!this.isKw('AS')) throw new SplError('rename נכתב כך: rename old AS new'); this.next(); const b = this.next();
+            const a = this.next(); if (!this.isKw('AS')) throw new SplError(L('rename נכתב כך: rename old AS new', 'rename is written like this: rename old AS new')); this.next(); const b = this.next();
             list.push([a.value, b.value]);
           } while (this.isSym(','));
           return { c: 'rename', list };
@@ -228,16 +230,16 @@
           return { c: 'branch', subs };
         }
         case 'stats': case 'lookup': case 'mvexpand': case 'expand': case 'flatten': case 'spath': case 'ocsf': case 'decrypt': case 'replace':
-          throw new SplError(`הפקודה ${name} קיימת ב־Edge Processor, אבל הסימולטור הזה לא מריץ אותה.`, 'בסימולטור אפשר להשתמש ב: where, eval, rex, fields, rename, route, thru, branch.');
+          throw new SplError(L(`הפקודה ${name} קיימת ב־Edge Processor, אבל הסימולטור הזה לא מריץ אותה.`, `${name} exists in Edge Processor, but this simulator does not run it.`), L('בסימולטור אפשר להשתמש ב: where, eval, rex, fields, rename, route, thru, branch.', 'In the simulator you can use: where, eval, rex, fields, rename, route, thru, branch.'));
         default:
-          throw new SplError(`הפקודה "${name}" לא קיימת ב־Edge Processor`, 'פקודות נפוצות: where, eval, rex, fields, rename, route, thru, branch, into.');
+          throw new SplError(L(`הפקודה "${name}" לא קיימת ב־Edge Processor`, `The command "${name}" does not exist in Edge Processor`), L('פקודות נפוצות: where, eval, rex, fields, rename, route, thru, branch, into.', 'Common commands: where, eval, rex, fields, rename, route, thru, branch, into.'));
       }
     },
     subpipe(cmd) {
       this.expectSym('[', `${cmd} צריך נתיב בסוגריים מרובעים: [ | ... | into $destination2 ]`);
       const cmds = this.commands();
       this.expectSym(']', `חסר "]" שסוגר את הנתיב של ${cmd}`);
-      if (!cmds.length || cmds[cmds.length - 1].c !== 'into') throw new SplError(`כל נתיב של ${cmd} חייב להסתיים ב־into $destination...`);
+      if (!cmds.length || cmds[cmds.length - 1].c !== 'into') throw new SplError(L(`כל נתיב של ${cmd} חייב להסתיים ב־into $destination...`, `Every ${cmd} path must end with into $destination...`));
       return cmds;
     }
   };
@@ -253,19 +255,19 @@
       imports.push(what);
     }
     const v = p.next();
-    if (v.type !== 'var' || v.value !== '$pipeline') throw new SplError('צינור חייב להתחיל ב־$pipeline =', 'למשל: $pipeline = | from $source | into $destination;');
-    if (!p.isOp('=')) throw new SplError('חסר "=" אחרי $pipeline');
+    if (v.type !== 'var' || v.value !== '$pipeline') throw new SplError(L('צינור חייב להתחיל ב־$pipeline =', 'A pipeline must start with $pipeline ='), L('למשל: $pipeline = | from $source | into $destination;', 'For example: $pipeline = | from $source | into $destination;'));
+    if (!p.isOp('=')) throw new SplError(L('חסר "=" אחרי $pipeline', 'Missing "=" after $pipeline'));
     p.next();
     const cmds = p.commands();
-    if (!cmds.length || cmds[0].c !== 'from') throw new SplError('הפקודה הראשונה חייבת להיות from $source');
-    if (p.isSym(';')) p.next(); else if (p.peek().type !== 'eof') throw new SplError(`משהו לא צפוי ליד "${p.peek().value}"`, 'אולי חסר "|" לפני פקודה?');
-    else throw new SplError('חסר ";" בסוף הצינור');
-    if (p.peek().type !== 'eof') throw new SplError('יש טקסט אחרי ה־";" שסוגר את הצינור');
+    if (!cmds.length || cmds[0].c !== 'from') throw new SplError(L('הפקודה הראשונה חייבת להיות from $source', 'The first command must be from $source'));
+    if (p.isSym(';')) p.next(); else if (p.peek().type !== 'eof') throw new SplError(L(`משהו לא צפוי ליד "${p.peek().value}"`, `Something unexpected near "${p.peek().value}"`), L('אולי חסר "|" לפני פקודה?', 'Maybe a "|" is missing before a command?'));
+    else throw new SplError(L('חסר ";" בסוף הצינור', 'Missing ";" at the end of the pipeline'));
+    if (p.peek().type !== 'eof') throw new SplError(L('יש טקסט אחרי ה־";" שסוגר את הצינור', 'There is text after the ";" that closes the pipeline'));
     // validation
     const usesRoute = JSON.stringify(cmds).includes('"c":"route"');
-    if (usesRoute && !imports.includes('route')) throw new SplError('route דורש שורת import בראש המודול', 'הוסיפו בשורה הראשונה: import route from /splunk.ingest.commands;');
+    if (usesRoute && !imports.includes('route')) throw new SplError(L('route דורש שורת import בראש המודול', 'route needs an import line at the top'), L('הוסיפו בשורה הראשונה: import route from /splunk.ingest.commands;', 'Add as the first line: import route from /splunk.ingest.commands;'));
     const last = cmds[cmds.length - 1];
-    if (!['into', 'branch'].includes(last.c)) throw new SplError('הצינור חייב להסתיים ב־into $destination (או ב־branch שבו כל נתיב נגמר ב־into)');
+    if (!['into', 'branch'].includes(last.c)) throw new SplError(L('הצינור חייב להסתיים ב־into $destination (או ב־branch שבו כל נתיב נגמר ב־into)', 'The pipeline must end with into $destination (or a branch whose paths all end with into)'));
     return { imports, cmds };
   }
 
@@ -273,7 +275,7 @@
   function toRegex(src, flags) {
     let s = String(src).replace(/\(\?P</g, '(?<');
     const f = (flags || '').replace(/[^gimsuy]/g, '');
-    try { return new RegExp(s, f); } catch (e) { throw new SplError(`ביטוי רגולרי לא תקין: ${src}`); }
+    try { return new RegExp(s, f); } catch (e) { throw new SplError(L(`ביטוי רגולרי לא תקין: ${src}`, `Invalid regular expression: ${src}`)); }
   }
   function truthy(v) { return !(v === null || v === undefined || v === false || v === '' || v === 0); }
   function num(v) { const n = typeof v === 'number' ? v : parseFloat(v); return isNaN(n) ? null : n; }
@@ -311,11 +313,11 @@
       }
       case 'call': return callFn(e.name, e.args, ev);
     }
-    throw new SplError('ביטוי לא נתמך');
+    throw new SplError(L('ביטוי לא נתמך', 'Unsupported expression'));
   }
   const FN = {
     replace(args, ev) {
-      if (args.length !== 3) throw new SplError('replace מקבל 3 ערכים: replace(field, /regex/, "החלפה")');
+      if (args.length !== 3) throw new SplError(L('replace מקבל 3 ערכים: replace(field, /regex/, "החלפה")', 'replace takes 3 arguments: replace(field, /regex/, "replacement")'));
       const s = evalE(args[0], ev), r = evalE(args[1], ev), rep = evalE(args[2], ev);
       if (s === null) return null;
       const re = typeof r === 'object' && r ? toRegex(r.re, (r.flags || '') + 'g') : toRegex(String(r), 'g');
@@ -341,9 +343,9 @@
       return isNaN(d) ? null : Math.floor(d / 1000);
     }
   };
-  FN.md5 = (a, ev) => { throw new SplError('בסימולטור הזה השתמשו ב־sha256() במקום md5()'); };
+  FN.md5 = (a, ev) => { throw new SplError(L('בסימולטור הזה השתמשו ב־sha256() במקום md5()', 'In this simulator use sha256() instead of md5()')); };
   function callFn(name, args, ev) {
-    if (!FN[name]) throw new SplError(`הפונקציה ${name}() לא קיימת בסימולטור`, 'פונקציות זמינות: replace, lower, upper, len, substr, if, case, coalesce, isnull, isnotnull, match, tostring, tonumber, sha256, strptime, now');
+    if (!FN[name]) throw new SplError(L(`הפונקציה ${name}() לא קיימת בסימולטור`, `The function ${name}() does not exist in the simulator`), L('פונקציות זמינות: replace, lower, upper, len, substr, if, case, coalesce, isnull, isnotnull, match, tostring, tonumber, sha256, strptime, now', 'Available functions: replace, lower, upper, len, substr, if, case, coalesce, isnull, isnotnull, match, tostring, tonumber, sha256, strptime, now'));
     return FN[name](args, ev);
   }
 
@@ -353,7 +355,7 @@
     for (let i = 0; i < cmds.length; i++) {
       const c = cmds[i];
       ctx.steps++;
-      if (ctx.steps > 5000) throw new SplError('הצינור מורכב מדי לסימולטור');
+      if (ctx.steps > 5000) throw new SplError(L('הצינור מורכב מדי לסימולטור', 'The pipeline is too complex for the simulator'));
       switch (c.c) {
         case 'from': break;
         case 'where': { const before = cur.length; cur = cur.filter(ev => truthy(evalE(c.e, ev))); ctx.filteredOut += before - cur.length; break; }
@@ -371,7 +373,7 @@
         }
         case 'fields': cur = cur.map(ev => {
           const n = {};
-          if (c.mode === '-') { Object.assign(n, ev); for (const f of c.list) { if (f === '_raw' || f === 'sourcetype') ctx.warnings.add(`הסרת השדה ${f} עלולה לשבור את הנתונים ביעד`); delete n[f]; } }
+          if (c.mode === '-') { Object.assign(n, ev); for (const f of c.list) { if (f === '_raw' || f === 'sourcetype') ctx.warnings.add(L(`הסרת השדה ${f} עלולה לשבור את הנתונים ביעד`, `Removing the ${f} field may break the data at the destination`)); delete n[f]; } }
           else { for (const f of c.list) if (f in ev) n[f] = ev[f]; for (const keep of ['_raw', '_time', 'sourcetype', 'host', 'source', 'index']) if (keep in ev && !(keep in n)) n[keep] = ev[keep]; }
           return n;
         }); break;
@@ -390,7 +392,7 @@
     if (cur.length) ctx.lost.push(...cur);
   }
   function deliver(ctx, dest, evs, path) {
-    if (!ctx.destinations[dest]) throw new SplError(`היעד ${dest} לא מוגדר`, 'יעדים זמינים בסימולטור: ' + Object.keys(ctx.destinations).join(', '));
+    if (!ctx.destinations[dest]) throw new SplError(L(`היעד ${dest} לא מוגדר`, `The destination ${dest} is not defined`), L('יעדים זמינים בסימולטור: ', 'Destinations available in the simulator: ') + Object.keys(ctx.destinations).join(', '));
     if (!ctx.out[dest]) ctx.out[dest] = [];
     for (const e of evs) ctx.out[dest].push(Object.assign({ __path: path }, e));
   }
@@ -399,6 +401,7 @@
   // partition: { field:'sourcetype', op:'include'|'exclude', values:[...] } or null
   // opts: { destinations:{ $destination:{label}, ...}, defaultDestination:'$destination'|null }
   function run(src, events, partition, opts) {
+    LANG = opts && opts.lang === 'en' ? 'en' : 'he';
     const mod = parseModule(src);
     const ctx = { out: {}, lost: [], steps: 0, filteredOut: 0, warnings: new Set(), destinations: opts.destinations };
     const inPart = [], outPart = [];

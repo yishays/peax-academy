@@ -1,14 +1,16 @@
 /* Peax Academy · Splunk Edge Processor · course content
    Sources: Splunk official documentation (help.splunk.com / docs.splunk.com), checked December 2026.
    Versions change: always confirm details against the docs for your version. */
-window.ACADEMY = (function () {
+window.ACADEMY_HE = (function () {
+  const I = (n, c) => (typeof window !== 'undefined' && window.PI ? window.PI.ico(n, c) : '');
+  const yt = (id, title, mins) => `<div class="yt" data-id="${id}" data-title="${title}" data-mins="${mins}"></div>`;
   const code = (s) => `<div class="code"><button class="copy" type="button" aria-label="העתקה">העתקה</button><pre dir="ltr"><code>${s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre></div>`;
   const tip = (s, kind) => `<div class="callout ${kind || ''}">${s}</div>`;
 
   const MODULES = [
     // ------------------------------------------------------------------ M1
     {
-      id: 'm1', icon: '🧭', time: 8,
+      id: 'm1', icon: 'compass', time: 8,
       title: 'מה זה Edge Processor ולמה צריך אותו',
       lead: 'פתרון שמעבד נתונים בקצה הרשת שלכם, לפני שהם יוצאים ליעד.',
       html: `
@@ -17,12 +19,12 @@ window.ACADEMY = (function () {
         <div class="visual" id="viz-volume"></div>
         <h3>למה ארגונים משתמשים בזה</h3>
         <div class="cards-3">
-          <div class="mini"><b>💸 פחות נפח, פחות עלות</b><span>מסננים רעש (DEBUG, אירועים כפולים, שדות מיותרים) לפני שהוא נספר באינדקס.</span></div>
-          <div class="mini"><b>🔒 פרטיות וציות</b><span>מסווים מספרי כרטיסי אשראי, מספרי זהות או כתובות IP לפני שהנתונים יוצאים מהרשת.</span></div>
-          <div class="mini"><b>🔀 ניתוב חכם</b><span>שולחים כל סוג נתונים ליעד המתאים: אינדקס ב־Splunk, או Amazon S3 לארכיון זול.</span></div>
-          <div class="mini"><b>🏢 יציאה מרוכזת</b><span>כל הנתונים יוצאים מנקודה אחת שאתם שולטים בה (centralized egress).</span></div>
-          <div class="mini"><b>🧩 נרמול</b><span>ממירים פורמטים, למשל לתקן OCSF, כדי שיהיה קל לחפש ולתחקר.</span></div>
-          <div class="mini"><b>👀 ניהול מרכזי</b><span>מגדירים צינורות פעם אחת ומחילים אותם על כל המופעים, עם מעקב בזמן אמת.</span></div>
+          <div class="mini"><b>${I('coins')} פחות נפח, פחות עלות</b><span>מסננים רעש (DEBUG, אירועים כפולים, שדות מיותרים) לפני שהוא נספר באינדקס.</span></div>
+          <div class="mini"><b>${I('lock')} פרטיות וציות</b><span>מסווים מספרי כרטיסי אשראי, מספרי זהות או כתובות IP לפני שהנתונים יוצאים מהרשת.</span></div>
+          <div class="mini"><b>${I('route')} ניתוב חכם</b><span>שולחים כל סוג נתונים ליעד המתאים: אינדקס ב־Splunk, או Amazon S3 לארכיון זול.</span></div>
+          <div class="mini"><b>${I('building')} יציאה מרוכזת</b><span>כל הנתונים יוצאים מנקודה אחת שאתם שולטים בה (centralized egress).</span></div>
+          <div class="mini"><b>${I('puzzle')} נרמול</b><span>ממירים פורמטים, למשל לתקן OCSF, כדי שיהיה קל לחפש ולתחקר.</span></div>
+          <div class="mini"><b>${I('eye')} ניהול מרכזי</b><span>מגדירים צינורות פעם אחת ומחילים אותם על כל המופעים, עם מעקב בזמן אמת.</span></div>
         </div>
         <h3>איפה זה רץ ומי מנהל</h3>
         <ul>
@@ -45,12 +47,10 @@ window.ACADEMY = (function () {
           </tbody>
         </table></div>
         ${tip('Ingest Actions ו־Edge Processor יכולים לטפל ברוב אותם מקרים, למשל סינון לפי קוד אירוע, מיסוך שדה ארוך ושליחת עותק ל־S3. ההבדל העיקרי הוא <b>איפה</b> העיבוד קורה.', '')}
-        <h3>איך בודקים שיש גישה</h3>
-        <ol>
-          <li><b>Splunk Cloud:</b> מתחברים עם משתמש שיש לו יכולת <span class="en">admin_all_objects</span> ומחפשים את אזור Data Management.</li>
-          <li><b>אם מופיע כפתור "Request Data Management processing",</b> עדיין אין גישה. פותחים קריאה בפורטל התמיכה של Splunk.</li>
-          <li><b>Splunk Enterprise (גרסה 10.0 ומעלה):</b> מקימים <span class="en">data management control plane</span> לפי התיעוד.</li>
-        </ol>`,
+        <h3>סרטון: סקירה רשמית של Splunk</h3>
+        ${yt('9NWshYKG2Oc', 'Splunk Data Management Pipeline Builder: Edge Processor Overview', 2)}
+        <h3>איך משיגים את זה</h3>
+        <p>ב־Splunk Cloud מפעילים את הפתרון דרך אזור Data Management, וב־Splunk Enterprise 10.0 ומעלה מקימים control plane. כל הצעדים, הדרישות והחריגים מופיעים בעמוד <a href="#get">איך משיגים את Edge Processor</a>.</p>`,
       quiz: [
         { q: 'איפה רץ העיבוד של הנתונים ב־Edge Processor?', o: ['בענן של Splunk', 'על שרתי Linux ברשת של הלקוח', 'רק על ה־indexers', 'בתוך ה־Universal Forwarder'], a: 1, e: 'המופעים (instances) מותקנים ברשת שלכם. השירות בענן רק מנהל ומנטר.' },
         { q: 'מה מהבאים הוא שימוש טיפוסי ב־Edge Processor?', o: ['בניית דשבורדים', 'מיסוך מספרי כרטיסי אשראי לפני שהנתונים יוצאים מהרשת', 'ניהול משתמשים ב־Splunk', 'גיבוי של ה־indexers'], a: 1, e: 'מיסוך, סינון וניתוב לפני היציאה מהרשת הם הלב של הפתרון.' },
@@ -59,13 +59,13 @@ window.ACADEMY = (function () {
     },
     // ------------------------------------------------------------------ M2
     {
-      id: 'm2', icon: '🏗️', time: 10,
+      id: 'm2', icon: 'layers', time: 10,
       title: 'ארכיטקטורה: מה רץ איפה',
       lead: 'השירות המנהל, המופעים ברשת, הצינורות והיעדים.',
       html: `
         <p>לחצו על כל רכיב בתרשים כדי לקרוא עליו. הנקודות הירוקות הן נתונים, והקו המקווקו הוא תקשורת ניהול.</p>
         <div class="visual" id="viz-arch"></div>
-        <div id="arch-info" class="arch-info">👆 לחצו על רכיב בתרשים</div>
+        <div id="arch-info" class="arch-info">${I('hand')} לחצו על רכיב בתרשים</div>
         <h3>הרכיבים</h3>
         <div class="table-wrap"><table>
           <thead><tr><th>רכיב</th><th>מה הוא עושה</th><th>איפה</th></tr></thead>
@@ -98,7 +98,7 @@ window.ACADEMY = (function () {
     },
     // ------------------------------------------------------------------ M3
     {
-      id: 'm3', icon: '📋', time: 8,
+      id: 'm3', icon: 'clipboard', time: 8,
       title: 'דרישות מקדימות',
       lead: 'חומרה, מערכת הפעלה, שעון, פורטים וחומת אש.',
       html: `
@@ -154,11 +154,12 @@ https://telemetry-splkmobile.dataeng.splunk.com`)}
     },
     // ------------------------------------------------------------------ M4
     {
-      id: 'm4', icon: '⚙️', time: 12,
+      id: 'm4', icon: 'gear', time: 12,
       title: 'התקנה והפעלה, צעד אחר צעד',
       lead: 'מהוספת Edge Processor בממשק ועד מופע Healthy שמקבל נתונים.',
       html: `
         <div class="flow" id="viz-setup"></div>
+        ${yt('CvTRT7HOJvw', 'How to Setup Edge Processor in Splunk Enterprise', 6)}
         <h3>1. מוסיפים יעד (Destination)</h3>
         <p>ב־<span class="en">Edge Processor service</span> נכנסים ל־<b>Destinations</b>, בוחרים <b>New destination</b> וסוג יעד:</p>
         <ul>
@@ -175,10 +176,10 @@ https://telemetry-splkmobile.dataeng.splunk.com`)}
           <li>אופציונלי: TLS או mTLS לכל קלט, עם קובצי PEM. ל־mTLS צריך server private key, server certificate ו־CA certificates. ל־TLS מספיקים key ו־certificate.</li>
           <li><b>Save</b>.</li>
         </ol>
-        ${tip('<b>⚠️ בלי יעד ברירת מחדל, כל נתון שאף צינור לא לקח נזרק.</b> זו ההמלצה הכי חשובה של Splunk למניעת אובדן נתונים.', 'warn')}
+        ${tip(I('alert') + ' <b>בלי יעד ברירת מחדל, כל נתון שאף צינור לא לקח נזרק.</b> זו ההמלצה הכי חשובה של Splunk למניעת אובדן נתונים.', 'warn')}
         <h3>3. מתקינים מופע (Instance)</h3>
         <p>בממשק: פותחים את ה־Edge Processor, נכנסים ל־<b>Manage instances</b>, ואז ללשונית <b>Install/uninstall</b>. משאירים את בדיקת התעודות (certificate validation) פעילה, לוחצים <b>Install</b> ואז <b>Copy to clipboard</b>.</p>
-        ${tip('🔐 פקודות ההתקנה מכילות פרטים רגישים של הפריסה. לא שולחים אותן במייל או בצ׳אט.', 'warn')}
+        ${tip(I('lock') + ' פקודות ההתקנה מכילות פרטים רגישים של הפריסה. לא שולחים אותן במייל או בצ׳אט.', 'warn')}
         <h4>אפשרות א׳: הכי פשוט (בלי systemd)</h4>
         <p>בשרת היעד, בתיקייה שבה רוצים להתקין, מדביקים ומריצים את הפקודות שהועתקו. נוצרת תיקייה בשם <span class="en">splunk-edge</span>. אם הקלט ישתמש בפורט מתחת ל־1024, מריצים עם sudo.</p>
         <h4>אפשרות ב׳: מומלץ לייצור (עם systemd)</h4>
@@ -203,7 +204,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable splunk-edge
 sudo systemctl start splunk-edge
 sudo systemctl status splunk-edge.service   # מחפשים: Active: active (running)`)}
-        <a class="btn btn-primary" href="#install">🖥️ לתרגל את זה בסימולטור ההתקנה</a>
+        <a class="btn btn-primary" href="#install">${I('terminal')} לתרגל את זה בסימולטור ההתקנה</a>
         <h3>4. מוודאים שהמופע Healthy</h3>
         <p>חוזרים לדף <b>Edge Processors</b>. המופע אמור להופיע בסטטוס <b>Healthy</b> בתוך כדקה.</p>
         <h3>5. מכוונים את מקורות הנתונים</h3>
@@ -227,7 +228,7 @@ server = ep1.corp.local:9997, ep2.corp.local:9997`)}
     },
     // ------------------------------------------------------------------ M5
     {
-      id: 'm5', icon: '🧪', time: 14,
+      id: 'm5', icon: 'pipeline', time: 14,
       title: 'צינורות ו־SPL2',
       lead: 'המבנה של צינור, partition, תבניות, והפקודות שבאמת משתמשים בהן.',
       html: `
@@ -256,6 +257,9 @@ server = ep1.corp.local:9997, ep2.corp.local:9997`)}
           <li>מוודאים שה־Edge Processors חוזרים ל־Healthy ושהצינור מסומן כמוחל.</li>
         </ol>
         ${tip('<b>תבניות (templates):</b> צינורות מוכנים של Splunk לפי מקור ושימוש, כולל sample data. נקודת התחלה מצוינת, וגם דרך טובה ללמוד SPL2.', 'good')}
+        <h3>סרטון: בניית צינור סינון אמיתי</h3>
+        <p>Splunk מדגימה קבלת נתונים מ־Kubernetes דרך HEC וצינור שמסנן אירועים רועשים.</p>
+        ${yt('tiQCiAMLbGQ', 'Splunk Edge Processor: Filtering Kubernetes Data to Remove Events', 5)}
         <h3>הפקודות</h3>
         <p>Edge Processor תומך רק ב<b>תת־קבוצה</b> של SPL2 (פרופיל <span class="en">edgeProcessor</span>). הנפוצות ביותר:</p>
         <div class="cmd-grid">
@@ -287,7 +291,7 @@ $pipeline = | from $source
           <li><b>לא נוגעים ב־_time</b> כשהנתונים מגיעים מ־heavy forwarder, כי אחרת דורסים את ה־timestamp שהוא קבע.</li>
           <li><b>האינדקס ביעד</b> נקבע לפי סדר עדיפויות. הדרך הבטוחה היא <span class="en">eval index="..."</span> בצינור.</li>
         </ul>
-        <a class="btn btn-primary" href="#sim">🧪 לנסות בסימולטור הצינורות</a>`,
+        <a class="btn btn-primary" href="#sim">${I('flask')} לנסות בסימולטור הצינורות</a>`,
       quiz: [
         { q: 'מה חייב להופיע בכל צינור?', o: ['where ו־eval', 'from $source ו־into $destination', 'route', 'stats'], a: 1, e: 'from ו־into הם חובה. פקודות העיבוד אופציונליות.' },
         { q: 'רוצים לשלוח עותק מלא של כל הנתונים ל־S3, ולהמשיך לעבד את המקור. איזו פקודה?', o: ['route', 'thru', 'where', 'fields'], a: 1, e: 'thru שולח עותק מלא לנתיב נוסף, והנתונים המקוריים ממשיכים בצינור.' },
@@ -297,7 +301,7 @@ $pipeline = | from $source
     },
     // ------------------------------------------------------------------ M6
     {
-      id: 'm6', icon: '🧰', time: 10,
+      id: 'm6', icon: 'toolbox', time: 10,
       title: 'מתכונים מהשטח',
       lead: 'דוגמאות מוכנות לבעיות אמיתיות של לקוחות. כל אחת אפשר להריץ בסימולטור.',
       html: `<div id="recipes"></div>`,
@@ -309,15 +313,15 @@ $pipeline = | from $source
     },
     // ------------------------------------------------------------------ M7
     {
-      id: 'm7', icon: '🩺', time: 10,
+      id: 'm7', icon: 'pulse', time: 10,
       title: 'ניטור ופתרון תקלות',
       lead: 'סטטוסים, לוגים, כלי האבחון, והתקלות הנפוצות ביותר.',
       html: `
         <h3>סטטוסים של מופע</h3>
         <div class="cards-3">
-          <div class="mini status-ok"><b>🟢 Healthy</b><span>הכל תקין. מקבל ושולח נתונים.</span></div>
-          <div class="mini status-warn"><b>🟠 Warning</b><span>צריכת CPU או זיכרון מעל הסף. מומלץ סף של 80%.</span></div>
-          <div class="mini status-bad"><b>🔴 Disconnected</b><span>השירות איבד קשר: השרת נפל, או שהתקשורת חסומה.</span></div>
+          <div class="mini status-ok"><b>${I('dot','ok')} Healthy</b><span>הכל תקין. מקבל ושולח נתונים.</span></div>
+          <div class="mini status-warn"><b>${I('dot','warn')} Warning</b><span>צריכת CPU או זיכרון מעל הסף. מומלץ סף של 80%.</span></div>
+          <div class="mini status-bad"><b>${I('dot','bad')} Disconnected</b><span>השירות איבד קשר: השרת נפל, או שהתקשורת חסומה.</span></div>
         </div>
         <h3>איפה הלוגים</h3>
         ${code(`<install_directory>/var/log/supervisor.log   # התקנה, חיבור לשירות, עדכונים
@@ -352,6 +356,49 @@ cd <install_directory>
       ]
     }
   ];
+
+  // ------------------------------------------------------------------ how to get it
+  const VIDEOS = [
+    { id: '9NWshYKG2Oc', title: 'Splunk Data Management Pipeline Builder: Edge Processor Overview', mins: 2, about: 'סקירה קצרה: למה Edge Processor ומה הוא עושה.' },
+    { id: 'CvTRT7HOJvw', title: 'How to Setup Edge Processor in Splunk Enterprise', mins: 6, about: 'הקמת control plane ב־Splunk Enterprise והתקנת מופע.' },
+    { id: 'tiQCiAMLbGQ', title: 'Splunk Edge Processor: Filtering Kubernetes Data to Remove Events', mins: 5, about: 'קבלת נתונים ב־HEC וצינור שמסנן אירועים רועשים.' }
+  ];
+  const GET = {
+    title: 'איך משיגים את Edge Processor',
+    lead: 'איפה מפעילים את זה ב־Splunk Cloud וב־Splunk Enterprise, מה צריך, וכמה זה עולה.',
+    html: `
+      <div class="cards-2">
+        <div class="mini"><b>${I('cloud')} Splunk Cloud Platform</b><span>מפעילים מתוך Data Management. הניהול בענן של Splunk, העיבוד אצלכם.</span></div>
+        <div class="mini"><b>${I('server')} Splunk Enterprise 10.0 ומעלה</b><span>מקימים data management control plane בפריסה שלכם. עובד גם בסביבה מנותקת (air-gapped).</span></div>
+      </div>
+      <h3>Splunk Cloud Platform</h3>
+      <ol class="steps">
+        <li><b>דרישות:</b> Splunk Cloud Platform בגרסה 9.0.2209 ומעלה, ומשתמש עם היכולת <span class="en">admin_all_objects</span>.</li>
+        <li><b>בודקים אם כבר יש גישה:</b> נכנסים ל־Splunk Cloud, פותחים את <b>Settings</b> ובוחרים <b>Data Management</b>.</li>
+        <li><b>אם מופיע כפתור Data Management processing:</b> יש גישה. הכפתור מוביל ל־tenant שלכם. שם ה־tenant זהה לשם ה־stack: אם הכתובת היא <span class="en">buttercupgames.splunkcloud.com</span>, ה־tenant הוא <span class="en">buttercupgames</span>.</li>
+        <li><b>אם מופיע כפתור Request Data Management processing:</b> עדיין אין גישה. הכפתור מוביל ל־Splunk Adoption Hubs, ושם מבקשים הפעלה. אפשר גם לפתוח קריאה בפורטל התמיכה של Splunk או לפנות לצוות ה־account שלכם ב־Splunk.</li>
+        <li><b>אחרי ההפעלה</b> מגיע מייל שמאשר את ה־tenant. משלימים <b>first-time setup</b>: יוצרים ב־Splunk Cloud service account עם role שיש לו גישה לאינדקסים הפנימיים, ומחברים דרכו את ה־tenant לפריסה. כך השירות יכול לשמור ולהציג את הלוגים והמדדים של ה־Edge Processors.</li>
+      </ol>
+      <h3>Splunk Enterprise</h3>
+      <ol class="steps">
+        <li><b>גרסה:</b> Edge Processor ל־Splunk Enterprise הגיע בגרסה 10.0. ה־runtime של Edge Processor כלול בהתקנה.</li>
+        <li><b>Control plane:</b> מקימים <span class="en">data management control plane</span> על מכונה שמריצה Splunk Enterprise 10.0 ומעלה. ההמלצה של Splunk היא מכונה ומופע ייעודיים, אבל אפשר גם לשלב עם רכיבי ניהול אחרים או ב־standalone.</li>
+        <li><b>לא חייבים לשדרג הכל:</b> מספיקה מכונה אחת עם 10.0 בשביל ה־control plane. forwarders מגרסה 8.2 ומעלה נתמכים.</li>
+        <li><b>אחר כך</b> ממשיכים כמו ב־Cloud: יעד, Edge Processor, התקנת מופע וצינור. ראו מודול 4.</li>
+      </ol>
+      <h3>עלות וחריגים</h3>
+      ${tip('<b>עלות:</b> לפי Splunk, כל היכולות הנוכחיות של Edge Processor ניתנות בלי תוספת תשלום ללקוחות Splunk Cloud ו־Splunk Enterprise. משלמים על השרתים שמריצים את המופעים.', 'good')}
+      ${tip(I('alert') + ' <b>חריגים:</b> יש סביבות שהפתרון לא זמין בהן, למשל מנויי Splunk Cloud ברמת FedRAMP Moderate או DoD IL5, ו־Splunk Enterprise שרץ ב־FIPS mode. לפני שמבטיחים ללקוח, בודקים את הסביבה שלו מול התיעוד ומול Splunk.', 'warn')}
+      <h3>סרטונים רשמיים של Splunk</h3>
+      <p class="muted">הסרטונים באנגלית, מהערוץ הרשמי של Splunk ב־YouTube.</p>
+      <div id="videos"></div>
+      <h3>קישורים רשמיים</h3>
+      <ul>
+        <li><a href="https://help.splunk.com/en/splunk-cloud-platform/process-data-at-the-edge/use-edge-processors-for-splunk-cloud-platform/getting-started/first-time-setup-instructions-for-the-edge-processor-solution" target="_blank" rel="noopener" dir="ltr">First-time setup (Splunk Cloud)</a></li>
+        <li><a href="https://help.splunk.com/en/data-management/process-data-at-the-edge/use-edge-processors-for-splunk-enterprise/10.4/getting-started/set-up-a-data-management-control-plane" target="_blank" rel="noopener" dir="ltr">Set up a data management control plane (Splunk Enterprise)</a></li>
+        <li><a href="https://lantern.splunk.com/Splunk_Platform/Getting_Started/Configuring_and_deploying_Splunk_Edge_Processor" target="_blank" rel="noopener" dir="ltr">Configuring and deploying Edge Processor (Splunk Lantern)</a></li>
+      </ul>`
+  };
 
   // ------------------------------------------------------------------ recipes (also loaded into the simulator)
   const RECIPES = [
@@ -422,9 +469,9 @@ $pipeline = | from $source
   };
 
   const DESTINATIONS = {
-    $destination: { label: 'Splunk Cloud (S2S)', icon: '🟢', note: 'האינדקס לפי שדה index, אחרת main' },
-    $destination2: { label: 'Amazon S3 · ארכיון', icon: '🪣', note: 'אחסון זול לטווח ארוך' },
-    $destination3: { label: 'Splunk HEC · אבטחה', icon: '🛡️', note: 'סביבת SOC' }
+    $destination: { label: 'Splunk Cloud (S2S)', icon: 'database', note: 'האינדקס לפי שדה index, אחרת main' },
+    $destination2: { label: 'Amazon S3 · ארכיון', icon: 'bucket', note: 'אחסון זול לטווח ארוך' },
+    $destination3: { label: 'Splunk HEC · אבטחה', icon: 'shield', note: 'סביבת SOC' }
   };
 
   // check(result, dataset events) -> true/false ; all challenges validated automatically
@@ -542,5 +589,5 @@ $pipeline = | from $source
     { q: 'איפה נשמר התור בדיסק (גרסה 1.11 ומעלה)?', o: ['/tmp', '/splunk-edge/var/data', '/var/log', '/etc/splunk'], a: 1, e: 'הגודל נקבע ב־Storage size לכל יעד.' }
   ];
 
-  return { MODULES, RECIPES, DATASETS, DESTINATIONS, CHALLENGES, INSTALL, TROUBLE, GLOSSARY, EXAM, code, tip };
+  return { lang: 'he', MODULES, GET, VIDEOS, RECIPES, DATASETS, DESTINATIONS, CHALLENGES, INSTALL, TROUBLE, GLOSSARY, EXAM, code, tip };
 })();
