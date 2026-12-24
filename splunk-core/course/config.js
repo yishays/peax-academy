@@ -17,5 +17,5 @@ window.COURSE = {
       ['Dashboard Studio', 'דשבורד סטודיו'], ['Enterprise', 'אנטרפרייז'], ['Cloud', 'קלאוד'], ['־', ' '], ['[|]', ' פייפ '], ['_', ' ']
     ]
   },
-  tracking: { enabled: true, scripts: ['bp-config.js', 'bp-track.js'] }
+  tracking: { enabled: true, scripts: ['../bp-config.js', '../peax-login.js'] }
 };
